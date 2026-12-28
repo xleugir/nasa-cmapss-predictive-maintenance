@@ -113,3 +113,31 @@ that a missed failure is more concerning than an extra inspection. This is not a
 measured cost ratio. No positives means undefined recall and no threshold selection.
 No alerts means undefined precision. Report undefined values as null and omit AP
 for single-class samples. Model and threshold selection reuse the same 100 endpoints.
+
+## Tree explanations and final refit
+
+Use all 20 validation endpoints in fold 2 for both tasks, with the corresponding
+80-engine fitting complement and the original parameters. This fold was chosen
+because it includes the only positive missed at the default 0.5 threshold.
+The example is intentionally diagnostic. Importance in this fold may differ
+from the other folds and the final models. Verify both sets of predictions
+against the stored out-of-fold values before explaining them.
+
+TreeExplainer uses tree-path-dependent weights and raw outputs. Check that the
+base value plus all signed contributions reconstructs each native margin.
+For regression the units are cycles before the zero floor. For classification
+the margin is the log-odds of class 1. Its logistic transform must agree with
+the positive score. Use the original score and the full inclusive threshold
+for decisions, never rounded labels from the figure.
+
+Global bars average absolute contributions. Local bars show the seven largest
+absolute terms with signs and sum the remainder. Select the smallest and largest
+absolute RUL errors, then the highest-scoring true positive and lowest-scoring
+miss at 0.5. No classification errors are available at the selected threshold.
+Correlated channels and overlapping windows can share or exchange attribution.
+These explanations describe model behavior and cannot identify physical causes.
+
+Refit each winner separately on all eligible cycles of the 100 training engines.
+Save native XGBoost files, ordered transformations and checksums locally. Compare
+both prediction vectors and inclusive alert decisions exactly after reloading.
+This is a serialization check, not an independent performance estimate.

@@ -107,6 +107,31 @@ The history-based XGBoost classifier ranked all 15 positives above the 85 negati
 on these validation endpoints. The same endpoints were used to select the model
 and tune F2. These scores do not establish calibration or performance on new engines.
 
+## Model choices and explanations
+
+The [validation table](reports/validation_models.csv) compares the candidates.
+The [frozen configuration](docs/model_config.json) specifies the ordered inputs,
+transformations, versions, seeds and inclusive threshold. After both benchmarks,
+run these commands at the repository root with the development dependencies:
+
+```powershell
+uv run --locked python -m scripts.explain_models
+uv run --locked python scripts/freeze_models.py
+```
+
+The figures use the 20 held-out engines in fold 2. See the [SHAP checks](reports/shap_summary.json)
+and [selection protocol](docs/protocol.md). The left panels show average impact
+magnitude. Local bars explain individual model outputs relative to the base value.
+
+![Remaining life contributions in cycles](reports/figures/shap_rul.png)
+
+![Positive class contributions in log-odds](reports/figures/shap_risk.png)
+
+Engine 24 was missed at 0.5 and detected exactly at the selected threshold.
+No error was observed at the tuned threshold on the selection sample.
+The refitted models live under `artifacts/fd001-v1/` and stay outside Git.
+Load only trusted local bundles. A different existing bundle is never overwritten.
+
 ## Reference
 
 A. Saxena, K. Goebel, D. Simon and N. Eklund (2008). *Damage Propagation Modeling for Aircraft Engine Run-to-Failure Simulation*. PHM08. NASA C-MAPSS, subset FD001, one operating condition and high-pressure compressor degradation.
