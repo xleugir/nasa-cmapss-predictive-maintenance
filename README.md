@@ -92,6 +92,21 @@ Adding rolling statistics increased MAE for both ensembles in these fixed runs.
 The winning estimate has positive signed bias, so it overestimates remaining
 life on average. These are selection results on training engines only.
 
+## Alerts within 30 cycles
+
+After the regression benchmark, run `uv run --locked python scripts/benchmark_alerts.py`.
+The fixed RUL rule uses the previous run's cross-validated estimates. The
+[alert report](reports/alerts.json) includes the fitted decision threshold,
+confusion counts, AP and Brier loss. Per-engine scores stay in
+`reports/private/alerts_oof.csv`. Use the full JSON threshold with an inclusive
+comparison. Rounding can change the decision at the boundary.
+
+![Pooled precision and recall on held-out training engines](reports/figures/precision_recall.png)
+
+The history-based XGBoost classifier ranked all 15 positives above the 85 negatives
+on these validation endpoints. The same endpoints were used to select the model
+and tune F2. These scores do not establish calibration or performance on new engines.
+
 ## Reference
 
 A. Saxena, K. Goebel, D. Simon and N. Eklund (2008). *Damage Propagation Modeling for Aircraft Engine Run-to-Failure Simulation*. PHM08. NASA C-MAPSS, subset FD001, one operating condition and high-pressure compressor degradation.

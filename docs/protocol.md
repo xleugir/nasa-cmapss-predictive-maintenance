@@ -90,3 +90,26 @@ zero floor via `bounded_rul` for validation and subsequent inference. Positive b
 means overestimating remaining life, which could delay intervention. Rank pooled
 errors without rounding. Timings cover fitting and prediction, excluding shared
 feature preparation. Only aggregate results and settings belong in Git.
+
+## Fixed 30-cycle alert benchmark
+
+Use the same folds, eligible cycles and feature sets as regression. Preserve natural
+frequencies without resampling or weighting. Use the same forest and XGBoost
+settings with classification objectives (Gini splits and binary logistic loss).
+Include a fold-specific prior classifier. The fixed operational comparator alerts
+when the winning regressor's out-of-fold estimate is at most 30 cycles. Its binary
+decision is a single precision-recall point, not a probability or a tunable classifier.
+True RUL defines labels only.
+
+Select the classifier by pooled average precision (AP), with candidate name in
+ascending order as a deterministic tie-break. AP sums precision weighted by recall
+increments, unlike trapezoidal interpolation. Report Brier loss as the mean squared
+score error. This alone cannot establish calibration.
+
+Alert at score >= threshold. Evaluate 0.5 for every classifier. For the AP winner
+search unique observed scores for maximum pooled F2, then precision, then higher
+threshold. F2 weights missed positives more heavily under the working assumption
+that a missed failure is more concerning than an extra inspection. This is not a
+measured cost ratio. No positives means undefined recall and no threshold selection.
+No alerts means undefined precision. Report undefined values as null and omit AP
+for single-class samples. Model and threshold selection reuse the same 100 endpoints.

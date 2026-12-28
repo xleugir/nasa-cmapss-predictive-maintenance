@@ -1,0 +1,143 @@
+{
+  "engines": 100,
+  "positives": 15,
+  "prevalence": 0.15,
+  "classifiers": {
+    "prior": {
+      "ap": 0.16722222222222222,
+      "brier": 0.12751398378335277,
+      "default": {
+        "threshold": 0.5,
+        "tp": 0,
+        "fp": 0,
+        "tn": 85,
+        "fn": 15,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "f2": 0.0,
+        "alert_rate": 0.0
+      }
+    },
+    "forest_current": {
+      "ap": 0.9518716577540107,
+      "brier": 0.021028829019404716,
+      "default": {
+        "threshold": 0.5,
+        "tp": 13,
+        "fp": 0,
+        "tn": 85,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.8666666666666667,
+        "f1": 0.9285714285714286,
+        "f2": 0.8904109589041096,
+        "alert_rate": 0.13
+      }
+    },
+    "forest_history": {
+      "ap": 0.9765079365079363,
+      "brier": 0.01813617022941812,
+      "default": {
+        "threshold": 0.5,
+        "tp": 13,
+        "fp": 0,
+        "tn": 85,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.8666666666666667,
+        "f1": 0.9285714285714286,
+        "f2": 0.8904109589041096,
+        "alert_rate": 0.13
+      }
+    },
+    "xgb_current": {
+      "ap": 0.9445833333333333,
+      "brier": 0.02094793453330028,
+      "default": {
+        "threshold": 0.5,
+        "tp": 13,
+        "fp": 0,
+        "tn": 85,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.8666666666666667,
+        "f1": 0.9285714285714286,
+        "f2": 0.8904109589041096,
+        "alert_rate": 0.13
+      }
+    },
+    "xgb_history": {
+      "ap": 1.0,
+      "brier": 0.010890031601040009,
+      "default": {
+        "threshold": 0.5,
+        "tp": 14,
+        "fp": 0,
+        "tn": 85,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9333333333333333,
+        "f1": 0.9655172413793104,
+        "f2": 0.9459459459459459,
+        "alert_rate": 0.14
+      }
+    }
+  },
+  "rul_le_30": {
+    "tp": 13,
+    "fp": 0,
+    "tn": 85,
+    "fn": 2,
+    "precision": 1.0,
+    "recall": 0.8666666666666667,
+    "f1": 0.9285714285714286,
+    "f2": 0.8904109589041096,
+    "alert_rate": 0.13
+  },
+  "winner": "xgb_history",
+  "selected": {
+    "threshold": 0.1652425080537796,
+    "tp": 15,
+    "fp": 0,
+    "tn": 85,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "f2": 1.0,
+    "alert_rate": 0.15
+  },
+  "training": {
+    "rows": 20531,
+    "positives": 3000,
+    "prevalence": 0.14612050070624907
+  },
+  "parameters": {
+    "prior": {
+      "strategy": "prior",
+      "random_state": 42
+    },
+    "forest": {
+      "random_state": 42,
+      "n_jobs": 4,
+      "n_estimators": 100,
+      "max_depth": 16,
+      "max_features": "sqrt",
+      "min_samples_leaf": 4,
+      "criterion": "gini"
+    },
+    "xgb": {
+      "random_state": 42,
+      "n_jobs": 4,
+      "objective": "binary:logistic",
+      "tree_method": "hist",
+      "device": "cpu",
+      "n_estimators": 150,
+      "max_depth": 4,
+      "learning_rate": 0.05,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8
+    }
+  }
+}
