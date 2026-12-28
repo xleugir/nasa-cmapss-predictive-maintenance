@@ -79,6 +79,19 @@ The orange points mark persistent departures from the early-life reference.
 They do not identify a known degradation onset or predict failure within 30 cycles.
 The official test remains sealed.
 
+## Remaining-life validation
+
+Run `uv run --locked python scripts/benchmark_rul.py` with the training data and
+the saved fold plan. Each candidate produces one prediction per held-out engine.
+The [ranked comparison](reports/rul_comparison.csv) reports errors in cycles.
+The [run log](reports/rul_run.json) records settings and elapsed fit/predict time.
+Per-engine predictions and fold timings stay under `reports/private/`.
+
+XGBoost using cycle and current readings ranked first by validation MAE.
+Adding rolling statistics increased MAE for both ensembles in these fixed runs.
+The winning estimate has positive signed bias, so it overestimates remaining
+life on average. These are selection results on training engines only.
+
 ## Reference
 
 A. Saxena, K. Goebel, D. Simon and N. Eklund (2008). *Damage Propagation Modeling for Aircraft Engine Run-to-Failure Simulation*. PHM08. NASA C-MAPSS, subset FD001, one operating condition and high-pressure compressor degradation.

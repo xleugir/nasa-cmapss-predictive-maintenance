@@ -71,3 +71,22 @@ fold-one validation prefix, breaking ties by lowest ID.
 This indicator is separate from all predictor sets and the supervised alert task.
 Early cycles are a reference convention. The data provide no degradation onset
 labels. Correlated signals and sensor offsets can produce persistent excursions.
+
+## Fixed regression benchmark
+
+Before fitting, fix six candidates: the median of all eligible training rows,
+the age-specific median above, and each of the following with both current and
+history predictors. No hyperparameter search or early stopping.
+
+- Random forest: 100 trees, square-root feature sampling, minimum leaf size 4,
+  maximum depth 16.
+- XGBoost: squared error, 150 histogram trees, depth 4, learning rate 0.05,
+  row and column sampling fractions 0.8.
+
+Use CPU, four workers per ensemble and seed 42. Keep all eligible training cycles
+with equal row weights, so longer histories contribute more rows. Compute features
+before selecting validation endpoints. Keep continuous outputs and apply the same
+zero floor via `bounded_rul` for validation and subsequent inference. Positive bias
+means overestimating remaining life, which could delay intervention. Rank pooled
+errors without rounding. Timings cover fitting and prediction, excluding shared
+feature preparation. Only aggregate results and settings belong in Git.
