@@ -1,0 +1,50 @@
+# Predictive maintenance of simulated aircraft engines
+
+Estimate remaining useful life (RUL) in cycles and flag failures within the next 30 cycles on [NASA C-MAPSS FD001](https://data.nasa.gov/dataset/cmapss-jet-engine-simulated-data). Research exercise using simulated measurements. Not validated for operational use.
+
+## Quick start
+
+From the repository root with Git, uv and Python 3.12:
+
+```powershell
+uv python install 3.12
+uv sync --locked
+uv pip check
+uv run --locked ruff format --check .
+uv run --locked ruff check .
+uv run --locked python -m pytest -q
+```
+
+The tests use synthetic inputs and run offline after setup. Linux CI runs the same checks
+on pushes and pull requests. For optional notebook support, use `uv sync --locked --group notebooks`.
+
+## Optional data import
+
+To download the dataset separately, run:
+
+```powershell
+uv run --locked python scripts/fetch_fd001.py
+```
+
+Offline alternative for the data step after dependency installation:
+
+```powershell
+uv run --locked python scripts/fetch_fd001.py --zip "$HOME\Downloads\CMAPSSData.zip"
+```
+
+The importer writes only train_FD001.txt, test_FD001.txt and RUL_FD001.txt under `data/raw/`. It prints SHA-256 digests and refuses to replace different content. Keep raw data and fitted models local.
+
+## Evaluation contract
+
+- Learn from complete training trajectories. For each engine, RUL equals the last training cycle minus the current cycle. Exclude the breakdown row from supervised samples. A positive event means 1 to 30 remaining cycles, inclusive.
+- Split by engine before learning any preprocessing. Use only current and past observations within each engine. Features include trailing means, population standard deviations and slopes over up to 5, 10 and 20 cycles. The slope is the change between window endpoints divided by elapsed cycles.
+- Keep the official test labels sealed until the model, feature set and alert threshold are fixed. Score exactly one endpoint per test engine using the corresponding official RUL.
+- Planned measures include MAE and RMSE in cycles, average precision, recall, precision and the confusion matrix at the chosen threshold.
+
+## Current status
+
+Starter code covers file import, schema validation, targets, causal features and synthetic unit tests. No fitted models or measured benchmark results yet.
+
+## Reference
+
+A. Saxena, K. Goebel, D. Simon and N. Eklund (2008). *Damage Propagation Modeling for Aircraft Engine Run-to-Failure Simulation*. PHM08. NASA C-MAPSS, subset FD001, one operating condition and high-pressure compressor degradation.
