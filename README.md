@@ -49,6 +49,18 @@ The file structure alone cannot prove that each final observation represents fai
 
 ## Evaluation contract
 
+Reproduce the [validation protocol](docs/protocol.md) using only the training file:
+
+```powershell
+uv run --locked python scripts/explore_fd001.py
+```
+
+The [fold plan](reports/folds.csv) fixes one observation cutoff per engine.
+The [split summary](reports/validation.json) counts positive endpoints before modeling.
+The script rejects a modified plan and never opens official test files.
+
+![Lifetimes, sensor dispersion and sample histories for fold 1 fitting engines](reports/figures/fold1.png)
+
 - Learn from complete training trajectories. For each engine, RUL equals the last training cycle minus the current cycle. Exclude the breakdown row from supervised samples. A positive event means 1 to 30 remaining cycles, inclusive.
 - Split by engine before learning any preprocessing. Use only current and past observations within each engine. Features include trailing means, population standard deviations and slopes over up to 5, 10 and 20 cycles. The slope is the change between window endpoints divided by elapsed cycles.
 - Keep the official test labels sealed until the model, feature set and alert threshold are fixed. Score exactly one endpoint per test engine using the corresponding official RUL.
@@ -56,7 +68,7 @@ The file structure alone cannot prove that each final observation represents fai
 
 ## Current status
 
-The training audit is complete. Use `training_inputs` for raw predictors and keep engine IDs
+The training audit and validation design are complete. Use `training_inputs` for raw predictors and keep engine IDs
 separate for grouping. No fitted models or measured benchmark results yet.
 
 ## Reference

@@ -1,0 +1,46 @@
+{
+  "folds": [
+    {
+      "fold": 1,
+      "fit_engines": 80,
+      "validation_engines": 20,
+      "observed_cycles": 2182,
+      "positives": 3,
+      "both_classes": true
+    },
+    {
+      "fold": 2,
+      "fit_engines": 80,
+      "validation_engines": 20,
+      "observed_cycles": 2304,
+      "positives": 4,
+      "both_classes": true
+    },
+    {
+      "fold": 3,
+      "fit_engines": 80,
+      "validation_engines": 20,
+      "observed_cycles": 2608,
+      "positives": 5,
+      "both_classes": true
+    },
+    {
+      "fold": 4,
+      "fit_engines": 80,
+      "validation_engines": 20,
+      "observed_cycles": 2554,
+      "positives": 2,
+      "both_classes": true
+    },
+    {
+      "fold": 5,
+      "fit_engines": 80,
+      "validation_engines": 20,
+      "observed_cycles": 1967,
+      "positives": 1,
+      "both_classes": true
+    }
+  ],
+  "engines": 100,
+  "positives": 15
+}
