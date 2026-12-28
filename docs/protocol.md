@@ -158,3 +158,18 @@ The original unversioned RUL comparison and run log describe v1.
 Compare full-history offline predictions with HTTP responses at all 100
 training cutoffs and cycles 1, 5, 19, 20 and 21 of engine 1. This checks
 implementation consistency only. The refitted models saw these engines.
+
+## Official test evaluation
+
+Check the frozen commit, local parity, model metadata and input fingerprints.
+Compute both outputs on the ordered test histories before filtering to the
+last observation per engine. Only then read official RUL row i as the uncapped
+remaining cycles for engine i (one-based). Require a complete one-to-one
+match on engine and cycle across all 100 engines. Never subtract the last
+cycle from an official RUL. Keep the validation threshold unchanged.
+
+Estimate uncertainty by drawing 100 paired endpoints with replacement 2,000
+times with NumPy seed 42. Report the 2.5th and 97.5th percentiles for each
+metric, omitting and counting undefined values separately. These intervals
+condition on the fitted models and observed population. They exclude training
+variability and cannot establish transfer to other operating conditions.

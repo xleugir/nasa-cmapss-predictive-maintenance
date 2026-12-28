@@ -77,7 +77,7 @@ ordered model inputs from `feature_table`. Engine IDs are for grouping only.
 
 The orange points mark persistent departures from the early-life reference.
 They do not identify a known degradation onset or predict failure within 30 cycles.
-The official test remains sealed.
+This analysis uses training engines only.
 
 ## Remaining-life validation
 
@@ -174,6 +174,33 @@ nonnegative `rul_cycles`, `risk_score_30`, `threshold` and `alert_30`.
 The alert uses score >= threshold. Treat the score as a ranking signal,
 not a calibrated probability. The experimental persistence indicator needs
 additional history and is excluded. Keep this unauthenticated demo local.
+
+## Official FD001 test
+
+The [frozen test report](reports/test_metrics.json) covers 100 held-out
+engines, one prediction per final observed cycle. Both models and the
+inclusive threshold were fixed in commit `76c7b17` before opening labels.
+
+| Metric | Selection on training folds | Official test |
+|---|---:|---:|
+| MAE (cycles) | 23.47 | 18.40 |
+| RMSE (cycles) | 32.00 | 25.38 |
+| Signed bias (cycles) | +3.83 | +9.90 |
+| Average precision | 0.9833 | 0.9766 |
+| Recall | 14/15 | 19/25 |
+| Precision | 14/14 | 19/20 |
+
+![Official test agreement, signed errors and alert counts](reports/figures/test_results.png)
+
+The model overestimated remaining life on average. Six imminent failures
+were missed and one false alarm was raised. Strong ranking did not guarantee
+high recall at the fixed threshold. The 95% engine bootstrap interval for
+recall spans 58.3% to 92.0%. Different cutoff distributions and class
+frequencies limit direct comparisons with validation.
+
+The original scoring command was `uv run --locked python scripts/evaluate_final.py --final`.
+It refuses to overwrite results. Use the saved report for review.
+Individual predictions remain local under `reports/private/`.
 
 ## Reference
 

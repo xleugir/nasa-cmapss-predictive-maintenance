@@ -1,0 +1,121 @@
+{
+  "protocol": "FD001 official test, last visible cycle per engine, uncapped RUL, positive at 1-30 cycles, score >= threshold",
+  "frozen_commit": "76c7b17c5bc1cac907dd89941cf5abae2716c78c",
+  "model_version": "fd001-v2",
+  "models": {
+    "rul": "xgb_current",
+    "risk": "xgb_history"
+  },
+  "files_sha256": {
+    "train_FD001.txt": "963b5e22825b34d8b21c69e1aeb4af3e647050eb672ee8834ba4b5d91d2de0f8",
+    "test_FD001.txt": "3cda7109ce17bafb5443f2ac926cfcf88154b941b8c4cf95eb55d1ddd6f52851",
+    "RUL_FD001.txt": "a19c8ec94931949d0485bdc35118206e9c81c4547b422efb9cf86f4ceddbceca"
+  },
+  "model_sha256": {
+    "rul.ubj": "37b0ccae0f67721317d7414b0a7a479c13b442d12407c3f724c5462d090cad71",
+    "risk.ubj": "37bac806fc95c7933b8c9f8a7a1c6ecea753576bf4d582e18ab8924d06430489"
+  },
+  "scoring_sha256": {
+    "evaluate_final.py": "c35002f61fdb228d77e94a6ba06b8f7427ce2f56c0d51e9650280fce74892b54",
+    "evaluation.py": "5d95e56315cae6a445d928b10f93c945f674a6738030fd03ba2a1c2b37e96d72"
+  },
+  "engines": 100,
+  "observations": 13096,
+  "positives": 25,
+  "negatives": 75,
+  "alerts": 20,
+  "metrics": {
+    "mae": 18.404752502441408,
+    "rmse": 25.379958084707095,
+    "bias": 9.901575813293457,
+    "ap": 0.9765820879717354,
+    "brier": 0.03825892191691054,
+    "threshold": 0.5767055749893188,
+    "tp": 19,
+    "fp": 1,
+    "tn": 74,
+    "fn": 6,
+    "precision": 0.95,
+    "recall": 0.76,
+    "f1": 0.8444444444444444,
+    "f2": 0.7916666666666666,
+    "alert_rate": 0.2
+  },
+  "bootstrap": {
+    "method": "paired engine percentile",
+    "seed": 42,
+    "draws": 2000,
+    "intervals": {
+      "mae": {
+        "ci95": [
+          14.897371981620788,
+          21.871611597061154
+        ],
+        "undefined": 0
+      },
+      "rmse": {
+        "ci95": [
+          21.26715910369289,
+          29.216250374020163
+        ],
+        "undefined": 0
+      },
+      "bias": {
+        "ci95": [
+          5.252649658679962,
+          14.26679535079001
+        ],
+        "undefined": 0
+      },
+      "ap": {
+        "ci95": [
+          0.9283877065155492,
+          1.0
+        ],
+        "undefined": 0
+      },
+      "brier": {
+        "ci95": [
+          0.014316763884184796,
+          0.07031489716109761
+        ],
+        "undefined": 0
+      },
+      "recall": {
+        "ci95": [
+          0.5833333333333334,
+          0.92
+        ],
+        "undefined": 0
+      },
+      "precision": {
+        "ci95": [
+          0.8260869565217391,
+          1.0
+        ],
+        "undefined": 0
+      },
+      "f1": {
+        "ci95": [
+          0.7058823529411765,
+          0.9454545454545454
+        ],
+        "undefined": 0
+      },
+      "f2": {
+        "ci95": [
+          0.6296231546231547,
+          0.9274481566820274
+        ],
+        "undefined": 0
+      },
+      "alert_rate": {
+        "ci95": [
+          0.13,
+          0.28
+        ],
+        "undefined": 0
+      }
+    }
+  }
+}
