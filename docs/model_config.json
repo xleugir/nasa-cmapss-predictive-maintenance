@@ -1,7 +1,7 @@
 {
-  "model_version": "fd001-v1",
+  "model_version": "fd001-v2",
   "training_sha256": "963b5e22825b34d8b21c69e1aeb4af3e647050eb672ee8834ba4b5d91d2de0f8",
-  "threshold": 0.1652425080537796,
+  "threshold": 0.5767055749893188,
   "horizon": 30,
   "comparison": ">=",
   "rul_floor": 0,
@@ -31,6 +31,7 @@
     ],
     "min_periods": 1,
     "std_ddof": 0,
+    "reduction": "independent windows, centered standard deviation",
     "slope": "endpoint change per elapsed cycle",
     "settings": false,
     "scaling": false

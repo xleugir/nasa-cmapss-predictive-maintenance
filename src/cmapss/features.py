@@ -24,9 +24,18 @@ def feature_table(df: pd.DataFrame, sensors: list[str], windows=WINDOWS) -> pd.D
     # Keep keys for joins. Only cycle and sensor-derived columns may enter a model.
     parts = [x]
     for w in windows:
-        roll = groups[sensors].rolling(w, min_periods=1)
-        means = roll.mean().droplevel(0)
-        stds = roll.std(ddof=0).droplevel(0)
+        # Stateful rolling variance can retain rounding errors from expired cycles.
+        # Reduce each window independently, including short warm-up windows.
+        averages, deviations = [], []
+        for _, group in groups[sensors]:
+            values = np.ascontiguousarray(group.to_numpy(dtype=float))
+            padded = np.pad(values, ((w - 1, 0), (0, 0)), constant_values=np.nan)
+            samples = np.lib.stride_tricks.sliding_window_view(padded, w, axis=0)
+            averages.append(np.nanmean(samples, axis=-1))
+            # Center first so that a constant window always has exactly zero variance.
+            deviations.append(np.nanstd(samples - samples[:, :, -1:], axis=-1))
+        means = pd.DataFrame(np.concatenate(averages), columns=sensors)
+        stds = pd.DataFrame(np.concatenate(deviations), columns=sensors)
         # Secant slope across the available portion of this window.
         start = groups[sensors].shift(w - 1).fillna(groups[sensors].transform("first"))
         steps = groups.cumcount().clip(lower=1, upper=w - 1)

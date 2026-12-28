@@ -23,7 +23,7 @@ def inputs():
     manifest = json.loads((ROOT / "docs/fd001_manifest.json").read_text(encoding="utf-8"))
     if digest != manifest["files_sha256"][path.name]:
         raise ValueError("Training fingerprint mismatch")
-    regression = pd.read_csv(REPORTS / "rul_comparison.csv").sort_values(["mae", "rmse"])
+    regression = pd.read_csv(REPORTS / "rul_comparison_v2.csv").sort_values(["mae", "rmse"])
     alerts = json.loads((REPORTS / "alerts.json").read_text(encoding="utf-8"))
     if regression.iloc[0].candidate != "xgb_current" or alerts["winner"] != "xgb_history":
         raise ValueError("Review model choices before refitting")

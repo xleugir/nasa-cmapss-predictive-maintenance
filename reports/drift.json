@@ -49,7 +49,7 @@
         "current": 16,
         "history": 151
       },
-      "threshold": 1.0804732445760363,
+      "threshold": 1.080473244576117,
       "engines": 20,
       "alert_at_cutoff": 10,
       "example": {
@@ -108,7 +108,7 @@
         "current": 16,
         "history": 151
       },
-      "threshold": 1.0544315313042325,
+      "threshold": 1.0544315313042045,
       "engines": 20,
       "alert_at_cutoff": 7
     },
@@ -161,7 +161,7 @@
         "current": 16,
         "history": 151
       },
-      "threshold": 1.057560198715869,
+      "threshold": 1.057560198715893,
       "engines": 20,
       "alert_at_cutoff": 12
     },
@@ -214,7 +214,7 @@
         "current": 16,
         "history": 151
       },
-      "threshold": 1.0318184076210701,
+      "threshold": 1.031818407621695,
       "engines": 20,
       "alert_at_cutoff": 10
     },
@@ -267,7 +267,7 @@
         "current": 16,
         "history": 151
       },
-      "threshold": 1.0585070639312526,
+      "threshold": 1.0585070639319412,
       "engines": 20,
       "alert_at_cutoff": 6
     }

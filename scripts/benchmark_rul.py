@@ -27,13 +27,13 @@ def main() -> None:
     private.mkdir(exist_ok=True)
     oof.to_csv(private / "rul_oof.csv", index=False)
     timings.to_csv(private / "rul_timings.csv", index=False)
-    scores.to_csv(REPORTS / "rul_comparison.csv", index=False)
+    scores.to_csv(REPORTS / "rul_comparison_v2.csv", index=False)
     metadata = dict(
         training_sha256=digest,
         parameters=PARAMS,
         fit_predict_seconds=timings.groupby("candidate").seconds.sum().round(6).to_dict(),
     )
-    (REPORTS / "rul_run.json").write_text(
+    (REPORTS / "rul_run_v2.json").write_text(
         json.dumps(metadata, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
     print(scores.to_string(index=False))

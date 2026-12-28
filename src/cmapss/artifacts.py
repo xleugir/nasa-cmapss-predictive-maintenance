@@ -13,13 +13,14 @@ from cmapss.features import WINDOWS, feature_table, predictor_sets
 from cmapss.modeling import PARAMS, bounded_rul, make_regressor
 
 VIEWS = {"rul": "current", "risk": "history"}
+MODEL_VERSION = "fd001-v2"
 
 
 def configuration(sensors, threshold, digest):
     """Describe the exact transformations, model inputs and training environment."""
     views = predictor_sets(sensors)
     return dict(
-        model_version="fd001-v1",
+        model_version=MODEL_VERSION,
         training_sha256=digest,
         threshold=threshold,
         horizon=30,
@@ -31,6 +32,7 @@ def configuration(sensors, threshold, digest):
             windows=list(WINDOWS),
             min_periods=1,
             std_ddof=0,
+            reduction="independent windows, centered standard deviation",
             slope="endpoint change per elapsed cycle",
             settings=False,
             scaling=False,
@@ -84,6 +86,8 @@ def load_bundle(folder):
     """Load only a trusted local directory. Checksums detect accidental changes."""
     metadata = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
     config = metadata["config"]
+    if config["model_version"] != MODEL_VERSION:
+        raise ValueError("Incompatible feature version")
     models = {}
     for task, kind in [("rul", XGBRegressor), ("risk", XGBClassifier)]:
         path = folder / f"{task}.ubj"

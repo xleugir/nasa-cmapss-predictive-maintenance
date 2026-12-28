@@ -83,8 +83,8 @@ The official test remains sealed.
 
 Run `uv run --locked python scripts/benchmark_rul.py` with the training data and
 the saved fold plan. Each candidate produces one prediction per held-out engine.
-The [ranked comparison](reports/rul_comparison.csv) reports errors in cycles.
-The [run log](reports/rul_run.json) records settings and elapsed fit/predict time.
+The [ranked comparison](reports/rul_comparison_v2.csv) reports errors in cycles.
+The [run log](reports/rul_run_v2.json) records settings and elapsed fit/predict time.
 Per-engine predictions and fold timings stay under `reports/private/`.
 
 XGBoost using cycle and current readings ranked first by validation MAE.
@@ -103,8 +103,9 @@ comparison. Rounding can change the decision at the boundary.
 
 ![Pooled precision and recall on held-out training engines](reports/figures/precision_recall.png)
 
-The history-based XGBoost classifier ranked all 15 positives above the 85 negatives
-on these validation endpoints. The same endpoints were used to select the model
+The history-based XGBoost classifier had the highest average precision (0.9833).
+It detected 14 of 15 positives with no false alarms among 85 negatives at the
+selected threshold. The same endpoints were used to select the model
 and tune F2. These scores do not establish calibration or performance on new engines.
 
 ## Model choices and explanations
@@ -127,10 +128,52 @@ magnitude. Local bars explain individual model outputs relative to the base valu
 
 ![Positive class contributions in log-odds](reports/figures/shap_risk.png)
 
-Engine 24 was missed at 0.5 and detected exactly at the selected threshold.
-No error was observed at the tuned threshold on the selection sample.
-The refitted models live under `artifacts/fd001-v1/` and stay outside Git.
+Engine 24 was missed at both 0.5 and the selected threshold. Engine 78
+was detected exactly at the inclusive threshold in fold 3.
+The refitted models live under `artifacts/fd001-v2/` and stay outside Git.
 Load only trusted local bundles. A different existing bundle is never overwritten.
+
+## Local inference
+
+Version 2 computes each window independently. Re-run both benchmarks and
+the refit above before serving. Version 1 models are incompatible.
+From the repository root, start the API locally with
+`uv run --locked uvicorn cmapss.api:app --host 127.0.0.1 --port 8000`
+or use Docker Desktop in Linux container mode from PowerShell:
+
+```powershell
+docker build -t cmapss-fd001:lot7 .
+$models = (Resolve-Path .\artifacts\fd001-v2).Path
+$id = docker run --rm -d -p 127.0.0.1:8000:8000 --mount "type=bind,source=$models,target=/app/artifacts/fd001-v2,readonly" cmapss-fd001:lot7
+docker logs $id
+```
+
+Once startup completes, open [Swagger UI](http://127.0.0.1:8000/docs)
+to inspect the schemas and send requests. Run the synthetic example and
+the training-only parity check in PowerShell:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/health
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\demo_api.ps1
+uv run --locked python scripts/check_api.py
+docker stop $id  # Docker only
+```
+
+Each worker loads the models once at startup. No fitting occurs in the
+container. GET `/health` and valid POST `/predict` calls return 503 when
+models cannot be loaded. Restart after replacing the read-only bundle.
+
+POST `/predict` accepts a positive integer `engine_id` and an ordered
+`history` for one engine. At cycle t send exactly min(t, 20) consecutive
+observations ending at t. Each contains a positive integer `cycle`, three
+`settings` and 21 `sensors` in NASA order. Use finite JSON numbers.
+Invalid requests return 422. The demo omits cycle 1 at cycle 2 to show this.
+
+The response echoes the engine and final cycle and returns `model_version`,
+nonnegative `rul_cycles`, `risk_score_30`, `threshold` and `alert_30`.
+The alert uses score >= threshold. Treat the score as a ranking signal,
+not a calibrated probability. The experimental persistence indicator needs
+additional history and is excluded. Keep this unauthenticated demo local.
 
 ## Reference
 

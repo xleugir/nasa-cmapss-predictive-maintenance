@@ -133,7 +133,7 @@ for decisions, never rounded labels from the figure.
 Global bars average absolute contributions. Local bars show the seven largest
 absolute terms with signs and sum the remainder. Select the smallest and largest
 absolute RUL errors, then the highest-scoring true positive and lowest-scoring
-miss at 0.5. No classification errors are available at the selected threshold.
+miss at 0.5. Engine 24 remains a false negative at the v2 threshold.
 Correlated channels and overlapping windows can share or exchange attribution.
 These explanations describe model behavior and cannot identify physical causes.
 
@@ -141,3 +141,20 @@ Refit each winner separately on all eligible cycles of the 100 training engines.
 Save native XGBoost files, ordered transformations and checksums locally. Compare
 both prediction vectors and inclusive alert decisions exactly after reloading.
 This is a serialization check, not an independent performance estimate.
+
+## Serving parity and feature revision
+
+On the training trajectories, serving only the latest 20 observations with
+v1 changed 9 of 105 risk scores by more than 1e-6. Stateful rolling variance
+retained numerical residuals from expired cycles. Small changes near zero
+can send an observation down a different tree branch.
+
+For v2, reduce each trailing window independently. Subtract the last value
+before taking the population standard deviation. Translation preserves the
+variance and gives exact zeros on constant windows. Keep the same folds,
+cutoffs, candidates, parameters and selection rules. Repeat validation,
+threshold selection, explanations and refitting using training data alone.
+The original unversioned RUL comparison and run log describe v1.
+Compare full-history offline predictions with HTTP responses at all 100
+training cutoffs and cycles 1, 5, 19, 20 and 21 of engine 1. This checks
+implementation consistency only. The refitted models saw these engines.
