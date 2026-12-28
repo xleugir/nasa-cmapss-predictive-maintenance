@@ -5,8 +5,10 @@ import pandas as pd
 
 from cmapss.data import SENSORS
 
+WINDOWS = (5, 10, 20)
 
-def feature_table(df: pd.DataFrame, sensors: list[str], windows=(5, 10, 20)) -> pd.DataFrame:
+
+def feature_table(df: pd.DataFrame, sensors: list[str], windows=WINDOWS) -> pd.DataFrame:
     """Input is a validated history. Warm-up uses available cycles, with zero initial drift."""
     if not sensors or not set(sensors).issubset(SENSORS) or len(set(sensors)) != len(sensors):
         raise ValueError("Pass a unique, non-empty list of sensor names")
@@ -37,3 +39,29 @@ def feature_table(df: pd.DataFrame, sensors: list[str], windows=(5, 10, 20)) -> 
             ]
         )
     return pd.concat(parts, axis=1)
+
+
+def select_sensors(fit: pd.DataFrame) -> list[str]:
+    """Keep nonconstant sensors in NASA order on eligible fitting cycles only."""
+    sensors = [name for name in SENSORS if fit[name].nunique() > 1]
+    if not sensors:
+        raise ValueError("No varying training sensors")
+    return sensors
+
+
+def predictor_sets(sensors: list[str]) -> dict[str, list[str]]:
+    """Freeze predictor order across estimators without IDs or target columns."""
+    current = ["cycle", *sensors]
+    history = [
+        f"{name}_{stat}_{window}"
+        for window in WINDOWS
+        for stat in ("mean", "std", "slope")
+        for name in sensors
+    ]
+    return {"age": ["cycle"], "current": current, "history": current + history}
+
+
+def age_reference(eligible: pd.DataFrame, cycles: pd.Series) -> pd.Series:
+    """Return median remaining life among fitting engines still running at this age."""
+    medians = eligible.groupby("cycle").rul.median()
+    return cycles.clip(upper=medians.index.max()).map(medians)

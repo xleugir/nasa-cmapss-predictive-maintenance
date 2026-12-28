@@ -42,3 +42,32 @@ For illustration only, use fold 1 fitting engines: full lifetimes, histories of 
 across pooled cycles. Longer trajectories contribute more cycles to dispersion.
 Different sensor scales preclude ranking usefulness by raw spread. These plots do
 not determine feature selection.
+
+## Predictor sets and drift
+
+Within each fold, discard sensors with one distinct value across eligible fitting
+cycles. Exclude all three operating settings by design for this single-condition
+benchmark. This choice may lose information and does not generalize to multiple
+operating regimes. Freeze the same ordered columns for all candidates within a set:
+
+- Age only: cycle. For a reference estimate, take the median uncapped RUL among
+  fitting engines still running at that cycle. Above the largest eligible age,
+  use the last available median. Report pooled absolute error at the fixed cutoffs.
+- Current: age and retained raw sensors in NASA order.
+- History: current plus trailing means, population standard deviations and endpoint
+  slopes for 5, 10 and 20 cycles, in window then statistic then sensor order.
+  Include the present and use available history. Divide change by elapsed cycles.
+  At the first cycle, both spread and slope are zero. No tree input scaling is used.
+
+For exploratory monitoring, pool cycles 1 through 20 of fitting engines. Exclude
+early constants, then estimate raw means and population standard deviations.
+For each retained channel, standardize its trailing 10-cycle mean using these
+parameters. Average absolute deviations across channels. The threshold is the
+linearly interpolated 95th percentile of early fitting scores including warm-up.
+Flag the third and each subsequent consecutive score strictly above threshold.
+Reset on equality, a lower score or an engine change. Show the longest visible
+fold-one validation prefix, breaking ties by lowest ID.
+
+This indicator is separate from all predictor sets and the supervised alert task.
+Early cycles are a reference convention. The data provide no degradation onset
+labels. Correlated signals and sensor offsets can produce persistent excursions.

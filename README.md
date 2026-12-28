@@ -66,10 +66,18 @@ The script rejects a modified plan and never opens official test files.
 - Keep the official test labels sealed until the model, feature set and alert threshold are fixed. Score exactly one endpoint per test engine using the corresponding official RUL.
 - Planned measures include MAE and RMSE in cycles, average precision, recall, precision and the confusion matrix at the chosen threshold.
 
-## Current status
+## Past-only predictors and drift
 
-The training audit and validation design are complete. Use `training_inputs` for raw predictors and keep engine IDs
-separate for grouping. No fitted models or measured benchmark results yet.
+Run `uv run --locked python scripts/track_drift.py` after the training audit.
+The [fold report](reports/drift.json) records the sensor lists, predictor counts,
+early-life thresholds and age-only validation error. Use `predictor_sets` to select
+ordered model inputs from `feature_table`. Engine IDs are for grouping only.
+
+![Trailing sensor drift and persistent threshold crossings](reports/figures/drift.png)
+
+The orange points mark persistent departures from the early-life reference.
+They do not identify a known degradation onset or predict failure within 30 cycles.
+The official test remains sealed.
 
 ## Reference
 
