@@ -1,0 +1,18 @@
+{
+  "engines": 100,
+  "raw_rows": 20631,
+  "fields": 26,
+  "settings": 3,
+  "sensors": 21,
+  "cycles_per_engine": {
+    "min": 128,
+    "median": 199.0,
+    "max": 362
+  },
+  "excluded_failure_rows": 100,
+  "supervised_rows": 20531,
+  "positive_cycles": 3000,
+  "negative_cycles": 17531,
+  "positive_fraction": 0.14612050070624907,
+  "training_sha256": "963b5e22825b34d8b21c69e1aeb4af3e647050eb672ee8834ba4b5d91d2de0f8"
+}

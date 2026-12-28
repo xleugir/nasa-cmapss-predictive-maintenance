@@ -18,7 +18,7 @@ uv run --locked python -m pytest -q
 The tests use synthetic inputs and run offline after setup. Linux CI runs the same checks
 on pushes and pull requests. For optional notebook support, use `uv sync --locked --group notebooks`.
 
-## Optional data import
+## Data import and training audit
 
 To download the dataset separately, run:
 
@@ -34,6 +34,19 @@ uv run --locked python scripts/fetch_fd001.py --zip "$HOME\Downloads\CMAPSSData.
 
 The importer writes only train_FD001.txt, test_FD001.txt and RUL_FD001.txt under `data/raw/`. It prints SHA-256 digests and refuses to replace different content. Keep raw data and fitted models local.
 
+Run the audit from the repository root after import:
+
+```powershell
+uv run --locked python scripts/audit_fd001.py
+```
+
+The audit checks all three binary fingerprints against the [acquisition manifest](docs/fd001_manifest.json).
+Only the training file is parsed. Its rows must contain 26 finite values separated by whitespace
+and appear in engine and cycle order, starting at cycle 1 without gaps or duplicates.
+The [aggregate report](reports/training_audit.json) counts cycles, not independent engines.
+Trajectory lengths include the failure cycle. The positive fraction excludes it.
+The file structure alone cannot prove that each final observation represents failure.
+
 ## Evaluation contract
 
 - Learn from complete training trajectories. For each engine, RUL equals the last training cycle minus the current cycle. Exclude the breakdown row from supervised samples. A positive event means 1 to 30 remaining cycles, inclusive.
@@ -43,7 +56,8 @@ The importer writes only train_FD001.txt, test_FD001.txt and RUL_FD001.txt under
 
 ## Current status
 
-Starter code covers file import, schema validation, targets, causal features and synthetic unit tests. No fitted models or measured benchmark results yet.
+The training audit is complete. Use `training_inputs` for raw predictors and keep engine IDs
+separate for grouping. No fitted models or measured benchmark results yet.
 
 ## Reference
 

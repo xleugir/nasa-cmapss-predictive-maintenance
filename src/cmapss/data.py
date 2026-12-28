@@ -10,8 +10,15 @@ SENSORS = [f"sensor_{i}" for i in range(1, 22)]
 COLUMNS = ["engine_id", "cycle", *SETTINGS, *SENSORS]
 
 
-def read_trajectories(path: Path, expected_engines: int = 100) -> pd.DataFrame:
-    df = pd.read_csv(path, sep=r"\s+", header=None, dtype=float)
+def read_trajectories(
+    path: Path, expected_engines: int = 100, *, require_sorted: bool = False
+) -> pd.DataFrame:
+    """Validate every physical row and return trajectories in engine and cycle order."""
+    with path.open(encoding="ascii") as stream:
+        for number, line in enumerate(stream, start=1):
+            if len(line.split()) != len(COLUMNS) or "\x00" in line:
+                raise ValueError(f"Line {number}: expected 26 whitespace-separated fields")
+    df = pd.read_csv(path, sep=r"\s+", header=None, dtype=float, keep_default_na=False)
     if df.shape[1] != len(COLUMNS) or not np.isfinite(df.to_numpy()).all():
         raise ValueError("Expected 26 finite numbers per row")
     df.columns = COLUMNS
@@ -21,6 +28,11 @@ def read_trajectories(path: Path, expected_engines: int = 100) -> pd.DataFrame:
         df[name] = df[name].astype("int64")
     if set(df.engine_id) != set(range(1, expected_engines + 1)):
         raise ValueError("Unexpected engine IDs")
+    if (
+        require_sorted
+        and not pd.MultiIndex.from_frame(df[["engine_id", "cycle"]]).is_monotonic_increasing
+    ):
+        raise ValueError("Input must be ordered by engine and cycle")
     df = df.sort_values(["engine_id", "cycle"]).reset_index(drop=True)
     if not df.cycle.eq(df.groupby("engine_id").cumcount() + 1).all():
         raise ValueError("Duplicate or missing cycles")
@@ -32,6 +44,37 @@ def training_targets(train: pd.DataFrame) -> pd.DataFrame:
     rul = train.groupby("engine_id").cycle.transform("max") - train.cycle
     labeled = train.assign(rul=rul, failure_30=rul.between(1, 30).astype("int8"))
     return labeled.loc[rul > 0].copy()
+
+
+def training_inputs(labeled: pd.DataFrame) -> pd.DataFrame:
+    """Select observable raw predictors only. Keep engine IDs separately for grouping."""
+    return labeled[["cycle", *SETTINGS, *SENSORS]].copy()
+
+
+def training_summary(train: pd.DataFrame) -> dict:
+    """Summarize validated full trajectories and eligible cycle-level labels."""
+    lengths = train.groupby("engine_id").size()
+    labeled = training_targets(train)
+    if labeled.empty:
+        raise ValueError("No pre-failure observations")
+    positives = int(labeled.failure_30.sum())
+    return {
+        "engines": len(lengths),
+        "raw_rows": len(train),
+        "fields": len(train.columns),
+        "settings": len(SETTINGS),
+        "sensors": len(SENSORS),
+        "cycles_per_engine": {
+            "min": int(lengths.min()),
+            "median": float(lengths.median()),
+            "max": int(lengths.max()),
+        },
+        "excluded_failure_rows": len(train) - len(labeled),
+        "supervised_rows": len(labeled),
+        "positive_cycles": positives,
+        "negative_cycles": len(labeled) - positives,
+        "positive_fraction": positives / len(labeled),
+    }
 
 
 def test_endpoints(test: pd.DataFrame, truth_path: Path) -> pd.DataFrame:

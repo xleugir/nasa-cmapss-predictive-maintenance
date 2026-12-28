@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 from urllib.request import urlopen
 
-SOURCE = "https://data.nasa.gov/docs/legacy/CMAPSSData.zip"
+SOURCE = "https://data-nasa-bucket-production.s3.us-east-1.amazonaws.com/legacy/CMAPSSData.zip"
 FILES = ("train_FD001.txt", "test_FD001.txt", "RUL_FD001.txt")
 ROOT = Path(__file__).resolve().parents[1]
 LIMIT = 64 * 1024 * 1024
